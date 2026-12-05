@@ -1,0 +1,40 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: S3 Static Website Hosting
+ 
+Resources:
+  S3Bucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: false
+        BlockPublicPolicy: false
+        IgnorePublicAcls: false
+        RestrictPublicBuckets: false
+      WebsiteConfiguration:
+        IndexDocument: index.html
+        ErrorDocument: error.html
+ 
+  BucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref S3Bucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: PublicReadForGetBucketObjects
+            Effect: Allow
+            Principal: '*'
+            Action:
+              - s3:GetObject
+            Resource: !Sub '${S3Bucket.Arn}/*'
+ 
+Outputs:
+  WebsiteURL:
+    Description: URL for the S3 static website
+    Value: !GetAtt S3Bucket.WebsiteURL
+ 
+  S3BucketHTTPSURL:
+    Description: HTTPS URL for the S3 REST API endpoint, not the static website
+    Value: !Sub 'https://${S3Bucket.RegionalDomainName}'
